@@ -24,12 +24,13 @@ def years(x, E, r, sig):
 def costs(x, E, r, sig):
     """買いの型・売りの型が出た翌朝に買った場合の、1 回あたりの損益（％）。同じ日のふつうとの差も。"""
     R = J.minus_day(r, E)
+    T = J.Tester(r, E, R)                                 # 束の差にも、型と同じずらしで偶然の幅を付ける
     late = np.full(r.shape, np.nan)                       # 先読み：型の日の始値で買ったことにする
     late[:, :-5] = (x["close"][:, 5:] / x["open"][:, :-5] - 1) * 100
     rows = []
     for label, idx in (("買いの型", BUY), ("売りの型", SELL)):
         S = np.any(sig[idx], axis=0) & E
-        rows.append(dict(what=label, count=int(S.sum()), mean=r[S].mean(), diff=R[S].mean(), win=(r[S] > 0).mean() * 100, share=S.sum() / E.sum() * 100))
+        rows.append(dict(what=label, count=int(S.sum()), mean=r[S].mean(), diff=R[S].mean(), half=1.96 * T(S)["se"], win=(r[S] > 0).mean() * 100, share=S.sum() / E.sum() * 100))
     rows.append(dict(what="ふつうの日", count=int(E.sum()), mean=r[E].mean(), diff=0, win=(r[E] > 0).mean() * 100, share=100))
     t = pd.DataFrame(rows)
     rows = []
