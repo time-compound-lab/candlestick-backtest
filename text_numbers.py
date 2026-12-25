@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import audit_data as A, candles as C, data, measure as M
+from verdict import verdict
 
 OUT = Path(__file__).resolve().parent / "results"
 rows = []
@@ -55,6 +56,19 @@ if __name__ == "__main__":
     put("日経平均の日数", len(d))
     put("FREDと重なった日", len(A.closes(d, "fred_nikkei_close.csv", "NIKKEI225")[0]))
 
+    for m in ("nikkei", "sp500", "spy"):                # 始値は本当に動いているか（2.4 節）
+        for q, z in (("1988", "2000"), ("2002", "2010"), ("2011", "2026")):
+            x = data.load(m).loc[q:z]
+            if len(x):
+                put(f"open move {m} {q}-{z}", round(A.open_move(x), 1))
+    for q, z in (("1988", "2000"), ("2001", "2001"), ("2002", "2026")):
+        for p in P:
+            put(f"cases {p} {q}-{z}", int((P[p].to_numpy() & ok)[(d.index.year >= int(q)) & (d.index.year <= int(z))].sum()))
+        y = d[(d.index.year >= int(q)) & (d.index.year <= int(z))]
+        w = (y.close > y.open).shift(1, fill_value=False)
+        put(f"opens inside a white body {q}-{z}", round(((y.open > y.open.shift()) & (y.open < y.close.shift()))[w].mean() * 100, 1))
+    v = [verdict(m.get("diff"), m["se"] if m["count"] >= 10 else None, C.SAYS[p]) for p in C.SAYS for m in [M.measure(d.loc["2002":], P[p].loc["2002":], 5)]]
+    put("Nikkei from 2002: can't tell", v.count('分からない'))
     s = data.raw("sp500")
     a = s.loc["1962":"1982-04-19"]                    # 始値が 0 の最後の日まで
     put("始値0の時代の陽線の割合", round((a.close > a.open).mean() * 100, 1))

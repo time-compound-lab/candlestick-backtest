@@ -22,6 +22,12 @@ def by_year(d):
     return r.round(1)
 
 
+def open_move(d):
+    """前の日の終値から始値までの動きの平均が、終値から終値までの動きの平均の何％か"""
+    prev = d.close.shift()
+    return (d.open / prev - 1).abs().mean() / (d.close / prev - 1).abs().mean() * 100
+
+
 def closes(d, file, col):
     o = pd.read_csv(data.HERE / file, index_col=0)
     o.index = pd.to_datetime(o.index)

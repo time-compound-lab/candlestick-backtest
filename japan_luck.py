@@ -19,7 +19,8 @@ if __name__ == "__main__":
             a = M.far(np.fft.irfft((t.fR[q] * g).sum(0), t.T))
             b = M.far(np.fft.irfft((t.fE[q] * g).sum(0), t.T))
             f = np.where(b >= .3 * S.sum(), a / np.maximum(b, 1), np.nan)
-            Z.append(f / np.sqrt(np.nanmean(f[1:] ** 2)))
+            f[1:] -= np.nanmean(f[1:])                    # japan.py と同じく、真ん中から測る
+            Z.append(f / np.nanstd(f[1:]))
         Z = np.abs(np.nan_to_num(np.array(Z)))
         hits, mx = (Z > 1.96).sum(0), Z.max(0)
         for h in range(hits[1:].max() + 1):

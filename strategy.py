@@ -58,6 +58,12 @@ if __name__ == "__main__":
             fol.append(dict(market=m, cost=cost * 100, times=w.iloc[-1], cagr=(w.iloc[-1] ** (1 / yrs) - 1) * 100, trades=tr, held=frac * 100,
                             bh=bh, bh_cagr=(bh ** (1 / yrs) - 1) * 100, years=yrs, dd=(w / w.cummax() - 1).min() * 100,
                             bh_dd=(d.close / d.close.cummax() - 1).min() * 100))
+    d = data.load("nikkei")                                # 始値を信じられる 2002 年からも（2.4 節）
+    P = C.all_patterns(d)
+    buy = P[[p for p in P if C.SAYS_ALL[p] > 0]].any(axis=1).loc["2002":]
+    d = d.loc["2002":]
+    w = follow_luck(d, buy)
+    pd.DataFrame([dict(times=follow(d, buy)[0].iloc[-1], bh=d.close.iloc[-1] / d.close.iloc[0], worlds=len(w), low=np.quantile(w, .025), mid=np.median(w), high=np.quantile(w, .975))]).to_csv(OUT / "follow_2002.csv", index=False)
     a, b = pd.DataFrame(ent), pd.DataFrame(fol)
     a.to_csv(OUT / "entries.csv", index=False)
     b.to_csv(OUT / "follow.csv", index=False)

@@ -80,7 +80,7 @@ def many(ds, n, since=None):
         a = M.far(np.fft.irfft((f(R) * g).sum(axis=0), len(days)))
         b = M.far(np.fft.irfft((f(E) * g).sum(axis=0), len(days)))
         fake = (a[1:] / np.maximum(b[1:], 1))[b[1:] >= 0.3 * k]
-        out[p] = dict(count=k, diff=a[0] / k, se=np.sqrt((fake ** 2).mean()) if len(fake) else np.nan,
+        out[p] = dict(count=k, diff=a[0] / k, se=fake.std() if len(fake) else np.nan,
                       win=(r[S] > 0).mean() * 100, base_win=(r[E] > 0).mean() * 100)
     return out
 
